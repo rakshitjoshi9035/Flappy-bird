@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rakshit's FAAAAAH!! Flap — 3D HD Edition</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --accent: #facc15;
+      --accent-2: #38bdf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --text: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(249, 115, 22, 0.14), transparent 45%),
+        linear-gradient(180deg, #0f172a, #050811);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px;
+      gap: 8px;
+      overflow-x: hidden;
+    }
+
+    .creator-banner {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6, #06b6d4, #f59e0b);
+      background-size: 300% 100%;
+      animation: bannerShift 5s linear infinite;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      font-size: 0.92rem;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    @keyframes bannerShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 9 / 14;
+      max-height: 82vh;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.22);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 30px rgba(56,189,248,0.12);
+      background: #0ea5e9;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 4;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+
+    .hud-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #0f172a;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(0,0,0,0.3);
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(2px); }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+      box-shadow: 0 4px 0 #64748b, 0 8px 18px rgba(0,0,0,0.25);
+    }
+
+    .btn-shop-accent {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      box-shadow: 0 4px 0 #075985, 0 8px 18px rgba(0,0,0,0.35);
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      border-radius: 10px;
+      pointer-events: auto;
+    }
+
+    .start-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72), rgba(5, 8, 17, 0.88));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      text-align: center;
+      z-index: 6;
+      gap: 12px;
+    }
+
+    .overlay.hidden, .modal.hidden { display: none; }
+
+    .overlay h1 {
+      margin: 0;
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #fef08a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 rgba(120, 53, 15, 0.9));
+    }
+
+    .hd-tag {
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+    }
+
+    .faaaa-badge {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #fde047;
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      padding: 7px 20px;
+      border-radius: 16px;
+      border: 3px solid #fff;
+      transform: rotate(-4deg);
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.65);
+      animation: popShake 0.45s ease;
+    }
+
+    @keyframes popShake {
+      0% { transform: scale(0.6) rotate(-10deg); }
+      60% { transform: scale(1.1) rotate(2deg); }
+      100% { transform: scale(1) rotate(-4deg); }
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a, #090d16);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.8);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .close-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .card-grid { display: grid; gap: 10px; }
+
+    .card {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .card.equipped {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 18px rgba(250, 204, 21, 0.22);
+    }
+
+    .card-title { font-weight: 800; font-size: 0.95rem; color: #fff; }
+    .card-sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; line-height: 1.35; }
+    .card-stats { font-size: 0.72rem; color: #fde047; margin-top: 3px; font-weight: 700; }
+    .card-song { font-size: 0.75rem; color: #38bdf8; margin-top: 2px; font-weight: 700; }
+
+    .photo-status {
+      font-size: 0.75rem;
+      color: #7dd3fc;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .challenge-item {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .tag-done { color: #4ade80; font-weight: 800; }
+    .tag-open { color: #facc15; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="creator-banner">★ CREATED BY RAKSHIT ★</div>
+
+  <div class="game-shell">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="pill">
+        <div id="hudScore">Score: 0 | Best: 0</div>
+        <div id="hudHearts">❤️❤️❤️</div>
+        <div id="hudNextHome" style="color:#4ade80; font-size:0.72rem; margin-top:2px;">🏠 Raj padh le: 15 pts</div>
+      </div>
+      <div class="pill" style="text-align:right;">
+        <div id="hudCoins">🪙 0</div>
+        <div id="hudBoosters" style="color:#7dd3fc;">Ready</div>
+        <div style="margin-top:4px; display:flex; gap:4px; justify-content:flex-end;">
+          <button class="btn btn-mini" id="hudHealBtn" title="Buy +1 Heart for 8 Coins">+❤️ 8🪙</button>
+          <button class="btn btn-mini btn-secondary" id="hudShieldBtn" title="Buy Shield for 10 Coins">🛡️ 10🪙</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <button class="btn" id="openShopBtn">🐦 Birds &amp; Goals</button>
+      <button class="btn btn-secondary" id="toggleSoundBtn">🔊 Sound: ON</button>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <span class="hd-tag">3D SHADED HD EDITION</span>
+      <h1>FLAPPY BIRD</h1>
+      <p style="margin:0; font-size:0.9rem; color:#e2e8f0; line-height:1.45;">
+        Tap / Click / Space se udo • Boosters &amp; ❤️ lo<br/>
+        <b>15</b>, <b>30</b> aur <b>150</b> score par <b>"Raj padh le"</b> Home milega!
+      </p>
+      <div id="startSongLabel" style="font-size:0.82rem; color:#38bdf8; font-weight:800;"></div>
+      <div id="startAbilityLabel" style="font-size:0.78rem; color:#fde047; font-weight:700; max-width:330px; line-height:1.35;"></div>
+      <div class="start-actions">
+        <button class="btn" id="startBtn" style="font-size:0.98rem; padding:12px 22px;">▶ PLAY GAME</button>
+        <button class="btn btn-shop-accent" id="startShopBtn" style="font-size:0.98rem; padding:12px 18px;">🐦 Buy Birds</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="faaaa-badge" id="faaaaBanner">FAAAAAH!! 😱</div>
+      <h1 style="font-size:1.65rem; margin-top:4px;">GAME OVER</h1>
+      <div id="finalStats" style="font-size:0.95rem; line-height:1.55;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn" id="reviveBtn" style="background:linear-gradient(180deg,#4ade80,#16a34a); color:#fff; box-shadow:0 4px 0 #14532d;">❤️ Revive (12🪙)</button>
+        <button class="btn" id="restartBtn" style="font-size:1rem; padding:11px 24px;">↻ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="shopModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🐦 Birds Shop &amp; Challenges</h2>
+        <button class="close-btn" id="closeShopBtn">✕</button>
+      </div>
+      <div style="margin-bottom:10px; font-size:0.85rem; color:#facc15; font-weight:800;" id="modalWallet"></div>
+
+      <h3 style="margin:8px 0; font-size:0.95rem; color:#4ade80;">Quick Coin Power-Ups</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button class="btn" id="shopHealBtn">+1 Heart (8🪙)</button>
+        <button class="btn btn-secondary" id="shopShieldBtn">Shield 8s (10🪙)</button>
+      </div>
+
+      <h3 style="margin:8px 0; font-size:0.95rem; color:#38bdf8;">Select / Unlock Birds</h3>
+      <div class="card-grid" id="birdsList"></div>
+
+      <h3 style="margin:14px 0 8px; font-size:0.95rem; color:#4ade80;">Challenges</h3>
+      <div id="challengesList"></div>
+
+      <input type="file" id="photoInput" accept="image/*" style="width:1px; height:1px; opacity:0.01; position:fixed; top:0; left:0;" />
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const LOGICAL_W = 420;
+    const LOGICAL_H = 650;
+    const GROUND_Y = LOGICAL_H - 78;
+
+    function resizeCanvasHD() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(LOGICAL_W * dpr);
+      canvas.height = Math.round(LOGICAL_H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    }
+    resizeCanvasHD();
+    window.addEventListener("resize", resizeCanvasHD);
+
+    const BIRDS = [
+      {
+        id: "classic",
+        name: "Classic Yellow 3D",
+        shapeType: "round",
+        rx: 20,
+        ry: 18,
+        speedMult: 1.0,
+        flapVy: -335,
+        gravity: 940,
+        statsText: "Size: Medium (20×18) • Speed: 1.0x • Gravity: Balanced",
+        ability: "Balanced Glide: Smooth flap aur easy control.",
+        songName: "♪ Arcade Hop",
+        cost: 0,
+        color: "#facc15",
+        darkColor: "#b45309",
+        belly: "#fef9c3",
+        crest: "#f59e0b",
+        notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 783.99]
+      },
+      {
+        id: "ruby",
+        name: "Ruby Cardinal 3D",
+        shapeType: "cardinal",
+        rx: 19,
+        ry: 17,
+        speedMult: 1.06,
+        flapVy: -350,
+        gravity: 1000,
+        statsText: "Size: Sleek (19×17) • Speed: 1.06x • Magnet: 120px",
+        ability: "Coin Magnet + Spark: Built-in magnet aur har 3rd coin par +1 bonus coin.",
+        songName: "♪ Crimson Waltz",
+        cost: 15,
+        color: "#ef4444",
+        darkColor: "#7f1d1d",
+        belly: "#fecaca",
+        crest: "#dc2626",
+        notes: [440, 554.37, 659.25, 880, 659.25, 554.37, 493.88, 659.25]
+      },
+      {
+        id: "cyber",
+        name: "Cyber Falcon 3D",
+        shapeType: "falcon",
+        rx: 23,
+        ry: 15,
+        speedMult: 1.15,
+        flapVy: -365,
+        gravity: 1080,
+        statsText: "Size: Aero Jet (23×15) • Speed: 1.15x • Boost: +25%",
+        ability: "Cyber Boost: Tez forward speed aur sabhi boosters +25% zyada der chalte hain.",
+        songName: "♪ Neon Synthwave",
+        cost: 35,
+        color: "#06b6d4",
+        darkColor: "#164e63",
+        belly: "#cffafe",
+        crest: "#0284c7",
+        notes: [330, 440, 659.25, 587.33, 440, 523.25, 783.99, 659.25]
+      },
+      {
+        id: "dragon",
+        name: "Golden Dragon 3D",
+        shapeType: "dragon",
+        rx: 24,
+        ry: 17,
+        speedMult: 1.09,
+        flapVy: -355,
+        gravity: 1010,
+        statsText: "Size: Long Drake (24×17) • Speed: 1.09x • Near Miss: +3🪙",
+        ability: "Coin Rush: Har 2nd coin par +1 extra coin aur Close Call par +3 coins.",
+        songName: "♪ Imperial Dragon",
+        cost: 55,
+        color: "#eab308",
+        darkColor: "#713f12",
+        belly: "#fef08a",
+        crest: "#ef4444",
+        notes: [587.33, 739.99, 880, 1174.66, 987.77, 880, 739.99, 880]
+      },
+      {
+        id: "astronaut",
+        name: "Astronaut Owl 3D",
+        shapeType: "owl",
+        rx: 21,
+        ry: 21,
+        speedMult: 0.96,
+        flapVy: -300,
+        gravity: 750,
+        statsText: "Size: Orbit Orb (21×21) • Speed: 0.96x • Low-G Float",
+        ability: "Zero-G Shield: Moon float (low gravity), free start Shield & +30% booster time.",
+        songName: "♪ Space Orbit",
+        cost: 75,
+        color: "#a855f7",
+        darkColor: "#4c1d95",
+        belly: "#f3e8ff",
+        crest: "#38bdf8",
+        notes: [440, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 659.25]
+      },
+      {
+        id: "parrot",
+        name: "Jungle Parrot 3D",
+        shapeType: "parrot",
+        rx: 17,
+        ry: 16,
+        speedMult: 1.0,
+        flapVy: -330,
+        gravity: 920,
+        statsText: "Size: Compact (17×16) • Speed: 1.0x • Extra ❤️ Orbs",
+        ability: "Heart Seeker + Slim Body: Chhota size jisse pipes se aasan nikaal aur zyada ❤️ orbs.",
+        songName: "♪ Tropic Calypso",
+        cost: 9999,
+        unlockType: "score",
+        target: 10,
+        challengeText: "Score 10 in one run",
+        color: "#22c55e",
+        darkColor: "#14532d",
+        belly: "#dcfce7",
+        crest: "#16a34a",
+        notes: [587.33, 783.99, 987.77, 783.99, 659.25, 880, 1046.5, 880]
+      },
+      {
+        id: "phoenix",
+        name: "Royal Phoenix 3D",
+        shapeType: "phoenix",
+        rx: 22,
+        ry: 19,
+        speedMult: 1.11,
+        flapVy: -355,
+        gravity: 1020,
+        statsText: "Size: Flame Crest (22×19) • Speed: 1.11x • 1x Rebirth",
+        ability: "Phoenix Rebirth: 1 baar full revive + saare pipes blast karke aage badho.",
+        songName: "♪ Royal Fanfare",
+        cost: 9999,
+        unlockType: "coins",
+        target: 25,
+        challengeText: "Collect 25 total coins",
+        color: "#f97316",
+        darkColor: "#7c2d12",
+        belly: "#fef08a",
+        crest: "#ea580c",
+        notes: [392, 493.88, 587.33, 783.99, 987.77, 783.99, 659.25, 783.99]
+      },
+      {
+        id: "custom",
+        name: "Custom Photo Face",
+        shapeType: "photo",
+        rx: 24,
+        ry: 24,
+        speedMult: 1.0,
+        flapVy: -345,
+        gravity: 1000,
+        statsText: "Size: Natural Photo • Speed: 1.0x • Start Shield +15%",
+        ability: "Natural Shape Bada Face: Free Start Shield + 15% extra booster time.",
+        songName: "♪ Funky Disco Pop",
+        cost: 0,
+        isCustom: true,
+        color: "#ec4899",
+        darkColor: "#831843",
+        belly: "#fce7f3",
+        crest: "#db2777",
+        notes: [493.88, 659.25, 739.99, 987.77, 880, 739.99, 659.25, 587.33]
+      }
+    ];
+
+    const clouds = Array.from({ length: 6 }, (_, i) => ({
+      x: i * 95 + Math.random() * 40,
+      y: 55 + Math.random() * 190,
+      scale: 0.7 + Math.random() * 0.65,
+      speed: 14 + Math.random() * 16
+    }));
+
+    const stars = Array.from({ length: 38 }, () => ({
+      x: Math.random() * LOGICAL_W,
+      y: Math.random() * (GROUND_Y - 120),
+      r: 0.8 + Math.random() * 1.8,
+      twinkle: Math.random() * Math.PI * 2
+    }));
+
+    function getNextHomeMilestoneAfter(currentMilestone) {
+      if (currentMilestone < 15) return 15;
+      if (currentMilestone < 30) return 30;
+      if (currentMilestone < 150) return 150;
+      return currentMilestone + 150;
+    }
+
+    const state = {
+      mode: "menu",
+      soundOn: true,
+      score: 0,
+      bestScore: Number(localStorage.getItem("rakshit_flappy_best") || 0),
+      coins: Number(localStorage.getItem("rakshit_flappy_coins") || 0),
+      sessionCoins: 0,
+      ownedBirds: JSON.parse(localStorage.getItem("rakshit_flappy_owned") || '["classic","custom"]'),
+      selectedBirdId: localStorage.getItem("rakshit_flappy_selected") || "classic",
+      customPhotoData: localStorage.getItem("rakshit_flappy_photo") || "",
+      photoStatusMsg: "",
+      phoenixUsed: false,
+      hearts: 3,
+      maxHearts: 5,
+      invulnTimer: 0,
+      slowMoTimer: 0,
+      shakeTimer: 0,
+      flashAlpha: 0,
+      homeTitleZoom: 1,
+      nextHomeScore: 15,
+      homesVisited: new Set(),
+      groundScroll: 0,
+      pipes: [],
+      pickups: [],
+      homes: [],
+      particles: [],
+      popups: [],
+      trail: [],
+      pipeSpawnTimer: 0,
+      boosters: { shield: 0, turbo: 0, magnet: 0, fever: 0 }
+    };
+
+    const bird = { x: 96, y: 280, vy: 0, radius: 20, wingPhase: 0 };
+
+    let customImg = new Image();
+    function applyCustomImageSrc(dataUrl, labelText = "Custom Photo") {
+      customImg = new Image();
+      customImg.onload = () => {
+        try {
+          localStorage.setItem("rakshit_flappy_photo", dataUrl);
+          state.customPhotoData = dataUrl;
+          state.photoStatusMsg = `✓ Active: ${labelText}`;
+        } catch (_) {
+          state.photoStatusMsg = `✓ Active (${labelText}) — session mode`;
+        }
+        if (!state.ownedBirds.includes("custom")) state.ownedBirds.push("custom");
+        state.selectedBirdId = "custom";
+        bird.radius = getActiveRadius();
+        saveProgress();
+        updateHUD();
+        renderShop();
+        render();
+      };
+      customImg.onerror = () => {
+        state.photoStatusMsg = "Image load nahi ho saki. Dobara try karein ya Test Face use karein.";
+        renderShop();
+      };
+      customImg.src = dataUrl;
+    }
+
+    function createSampleFaceDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 160;
+      c.height = 160;
+      const g = c.getContext("2d");
+      const bg = g.createLinearGradient(0, 0, 160, 160);
+      bg.addColorStop(0, "#fde047");
+      bg.addColorStop(1, "#f97316");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 160, 160);
+      g.fillStyle = "#0f172a";
+      g.beginPath();
+      g.arc(54, 62, 12, 0, Math.PI * 2);
+      g.arc(106, 62, 12, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(58, 58, 4, 0, Math.PI * 2);
+      g.arc(110, 58, 4, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#0f172a";
+      g.lineWidth = 8;
+      g.lineCap = "round";
+      g.beginPath();
+      g.arc(80, 92, 34, 0.2, Math.PI - 0.2);
+      g.stroke();
+      g.fillStyle = "#0f172a";
+      g.font = "900 18px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.fillText("CUSTOM FACE", 80, 146);
+      return c.toDataURL("image/png");
+    }
+
+    if (state.customPhotoData) {
+      applyCustomImageSrc(state.customPhotoData, "Saved Photo");
+    }
+
+    function hasCustomFace() {
+      const b = getSelectedBird();
+      return Boolean(b.isCustom && customImg.complete && customImg.naturalWidth > 0 && customImg.naturalHeight > 0);
+    }
+
+    function getCustomFaceBox() {
+      const ratio = customImg.naturalWidth / customImg.naturalHeight;
+      const maxSide = 56;
+      let w, h;
+      if (ratio >= 1) {
+        w = maxSide;
+        h = Math.max(34, maxSide / ratio);
+      } else {
+        h = maxSide;
+        w = Math.max(34, maxSide * ratio);
+      }
+      return { w, h, radius: Math.max(w, h) * 0.46 };
+    }
+
+    function getActiveRadius() {
+      if (hasCustomFace()) {
+        return getCustomFaceBox().radius;
+      }
+      const b = getSelectedBird();
+      return Math.min(b.rx || 20, b.ry || 18);
+    }
+
+    let audioCtx = null;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+
+    function getSelectedBird() {
+      return BIRDS.find(b => b.id === state.selectedBirdId) || BIRDS[0];
+    }
+
+    function playTone(freq, duration, type = "square", gainVal = 0.06, slideTo = null) {
+      if (!state.soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    }
+
+    function playFaaaaahCrash() {
+      stopBirdSong();
+      if (!state.soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const sub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      sub.type = "sawtooth";
+      sub.frequency.setValueAtTime(165, now);
+      sub.frequency.exponentialRampToValueAtTime(42, now + 0.95);
+      subGain.gain.setValueAtTime(0.24, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      sub.connect(subGain);
+      subGain.connect(audioCtx.destination);
+      sub.start(now);
+      sub.stop(now + 1.02);
+
+      const formants = [
+        { freq: 310, end: 225, q: 5, gain: 0.16 },
+        { freq: 690, end: 520, q: 7, gain: 0.11 },
+        { freq: 1180, end: 910, q: 8, gain: 0.08 }
+      ];
+      formants.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f.freq, now);
+        osc.frequency.linearRampToValueAtTime(f.freq * 1.08, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(f.end, now + 1.05);
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(f.freq * 1.2, now);
+        filter.Q.setValueAtTime(f.q, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(f.gain, now + 0.07);
+        g.gain.setValueAtTime(f.gain * 0.9, now + 0.65);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.12);
+      });
+    }
+
+    function startBirdSong() {
+      stopBirdSong();
+      if (!state.soundOn || state.mode !== "playing") return;
+      const b = getSelectedBird();
+      noteIndex = 0;
+      musicTimer = setInterval(() => {
+        if (state.mode !== "playing" || !state.soundOn) return;
+        playTone(b.notes[noteIndex % b.notes.length], 0.14, "triangle", 0.035);
+        noteIndex++;
+      }, 210);
+    }
+
+    function stopBirdSong() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem("rakshit_flappy_best", String(state.bestScore));
+      localStorage.setItem("rakshit_flappy_coins", String(state.coins));
+      localStorage.setItem("rakshit_flappy_owned", JSON.stringify(state.ownedBirds));
+      localStorage.setItem("rakshit_flappy_selected", state.selectedBirdId);
+    }
+
+    function addPopup(text, x, y, color = "#fde047") {
+      state.popups.push({ text, x, y, vy: -44, alpha: 1, color });
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 60 + Math.random() * 150;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.45 + Math.random() * 0.3,
+          maxLife: 0.75,
+          color,
+          size: 3 + Math.random() * 4.5
+        });
+      }
+    }
+
+    function getBoosterDuration(baseSec) {
+      const b = getSelectedBird();
+      let mult = 1;
+      if (b.id === "cyber") mult += 0.25;
+      if (b.id === "astronaut") mult += 0.30;
+      if (b.id === "custom") mult += 0.15;
+      return baseSec * mult;
+    }
+
+    function buyHeartWithCoins(cost = 8) {
+      if (state.hearts >= state.maxHearts) {
+        addPopup("❤️ ALREADY FULL!", bird.x, bird.y - 24, "#4ade80");
+        return;
+      }
+      if (state.coins < cost) {
+        alert(`Coins kam hain! +1 ❤️ ke liye ${cost} 🪙 chahiye.`);
+        return;
+      }
+      state.coins -= cost;
+      state.hearts += 1;
+      saveProgress();
+      playTone(659.25, 0.12, "triangle", 0.08, 880);
+      spawnParticles(bird.x, bird.y, "#ef4444", 12);
+      addPopup("+1 ❤️ BOUGHT!", bird.x, bird.y - 26, "#f87171");
+      updateHUD();
+      if (!document.getElementById("shopModal").classList.contains("hidden")) renderShop();
+    }
+
+    function buyShieldWithCoins(cost = 10) {
+      if (state.coins < cost) {
+        alert(`Coins kam hain! Shield ke liye ${cost} 🪙 chahiye.`);
+        return;
+      }
+      state.coins -= cost;
+      state.boosters.shield = Math.max(state.boosters.shield, getBoosterDuration(8));
+      saveProgress();
+      playTone(523.25, 0.12, "square", 0.06, 1046.5);
+      spawnParticles(bird.x, bird.y, "#38bdf8", 12);
+      addPopup("🛡️ SHIELD ACTIVE!", bird.x, bird.y - 26, "#7dd3fc");
+      updateHUD();
+      if (!document.getElementById("shopModal").classList.contains("hidden")) renderShop();
+    }
+
+    function reviveWithCoins(cost = 12) {
+      if (state.coins < cost) {
+        alert(`Revive ke liye ${cost} 🪙 chahiye!`);
+        return;
+      }
+      state.coins -= cost;
+      state.hearts = 3;
+      state.invulnTimer = 1.6;
+      state.boosters.shield = Math.max(state.boosters.shield, getBoosterDuration(5));
+      bird.y = Math.min(GROUND_Y - 120, Math.max(120, bird.y));
+      bird.vy = -220;
+      state.pipes = [];
+      state.mode = "playing";
+      saveProgress();
+      document.getElementById("gameOverOverlay").classList.add("hidden");
+      playTone(523.25, 0.14, "triangle", 0.08, 1046.5);
+      addPopup("❤️ REVIVED! -12🪙", bird.x, bird.y - 28, "#4ade80");
+      updateHUD();
+      startBirdSong();
+    }
+
+    function resetRun() {
+      const b = getSelectedBird();
+      state.score = 0;
+      state.sessionCoins = 0;
+      state.phoenixUsed = false;
+      state.hearts = 3;
+      state.invulnTimer = 0;
+      state.slowMoTimer = 0;
+      state.shakeTimer = 0;
+      state.flashAlpha = 0;
+      state.homeTitleZoom = 1;
+      state.nextHomeScore = 15;
+      state.homesVisited.clear();
+      state.pipes = [];
+      state.pickups = [];
+      state.homes = [];
+      state.particles = [];
+      state.popups = [];
+      state.trail = [];
+      state.pipeSpawnTimer = 0.6;
+      state.boosters = {
+        shield: (b.id === "custom" || b.id === "astronaut") ? getBoosterDuration(8) : 0,
+        turbo: 0,
+        magnet: 0,
+        fever: 0
+      };
+      bird.x = 96;
+      bird.y = 280;
+      bird.vy = 0;
+      bird.radius = getActiveRadius();
+      updateHUD();
+    }
+
+    function startGame() {
+      ensureAudio();
+      resetRun();
+      state.mode = "playing";
+      document.getElementById("startOverlay").classList.add("hidden");
+      document.getElementById("gameOverOverlay").classList.add("hidden");
+      playTone(587.33, 0.12, "square", 0.06, 880);
+      startBirdSong();
+    }
+
+    function flap() {
+      if (state.mode === "menu") {
+        startGame();
+        return;
+      }
+      if (state.mode !== "playing") return;
+      const b = getSelectedBird();
+      bird.vy = b.flapVy || -340;
+      bird.wingPhase = 0.25;
+      spawnParticles(bird.x - 10, bird.y + 8, "rgba(255,255,255,0.8)", 4);
+      playTone(460, 0.08, "sine", 0.06, 690);
+    }
+
+    function triggerGameOver() {
+      if (state.mode === "gameover") return;
+      state.mode = "gameover";
+      state.shakeTimer = 0.55;
+      state.flashAlpha = 0.65;
+      playFaaaaahCrash();
+      spawnParticles(bird.x, bird.y, "#ef4444", 26);
+      if (state.score > state.bestScore) state.bestScore = state.score;
+      saveProgress();
+      updateHUD();
+
+      document.getElementById("finalStats").innerHTML =
+        `Score: <b>${state.score}</b> | Best: <b>${state.bestScore}</b><br/>` +
+        `Coins This Run: <b>🪙 ${state.sessionCoins}</b> | Total: <b>🪙 ${state.coins}</b>`;
+      const reviveBtn = document.getElementById("reviveBtn");
+      reviveBtn.disabled = state.coins < 12;
+      reviveBtn.style.opacity = state.coins < 12 ? "0.55" : "1";
+      document.getElementById("gameOverOverlay").classList.remove("hidden");
+    }
+
+    function takeDamage(reasonText = "❤️ -1 LIFE!") {
+      if (state.invulnTimer > 0) return;
+
+      if (state.boosters.shield > 0) {
+        state.boosters.shield = 0;
+        state.invulnTimer = 1.0;
+        state.shakeTimer = 0.22;
+        playTone(300, 0.18, "sawtooth", 0.08, 140);
+        spawnParticles(bird.x, bird.y, "#38bdf8", 18);
+        addPopup("🛡️ SHIELD SAVED!", bird.x, bird.y - 24, "#38bdf8");
+        return;
+      }
+
+      const b = getSelectedBird();
+      if (state.hearts > 1) {
+        state.hearts -= 1;
+        state.invulnTimer = 1.35;
+        state.shakeTimer = 0.28;
+        playTone(220, 0.22, "sawtooth", 0.09, 110);
+        spawnParticles(bird.x, bird.y, "#ef4444", 16);
+        addPopup(reasonText, bird.x, bird.y - 24, "#fca5a5");
+        updateHUD();
+        return;
+      }
+
+      if (b.id === "phoenix" && !state.phoenixUsed) {
+        state.phoenixUsed = true;
+        state.hearts = 3;
+        state.invulnTimer = 1.8;
+        state.boosters.shield = Math.max(state.boosters.shield, 5);
+        bird.y = 250;
+        bird.vy = -220;
+        state.pipes = [];
+        playTone(523.25, 0.15, "triangle", 0.09, 1046.5);
+        spawnParticles(bird.x, bird.y, "#f97316", 28);
+        addPopup("🔥 PHOENIX REBIRTH!", bird.x, bird.y - 30, "#fb923c");
+        updateHUD();
+        return;
+      }
+
+      state.hearts = 0;
+      updateHUD();
+      triggerGameOver();
+    }
+
+    function spawnPipeSet() {
+      const gapHeight = 152;
+      const pipeWidth = 60;
+      const minTop = 76;
+      const maxTop = GROUND_Y - gapHeight - 76;
+      const topHeight = minTop + Math.random() * Math.max(40, maxTop - minTop);
+
+      const pipe = {
+        x: LOGICAL_W + 24,
+        width: pipeWidth,
+        topHeight,
+        bottomY: topHeight + gapHeight,
+        passed: false,
+        nearMissAwarded: false
+      };
+      state.pipes.push(pipe);
+
+      const centerY = topHeight + gapHeight / 2;
+      const b = getSelectedBird();
+      const roll = Math.random();
+
+      if (roll < 0.55) {
+        state.pickups.push({ type: "coin", x: pipe.x + pipe.width / 2, y: centerY, r: 12 });
+      } else if (roll < 0.72) {
+        const boosterTypes = ["shield", "turbo", "magnet", "fever"];
+        const chosen = boosterTypes[Math.floor(Math.random() * boosterTypes.length)];
+        state.pickups.push({ type: chosen, x: pipe.x + pipe.width / 2, y: centerY, r: 15 });
+      } else if (roll < (b.id === "parrot" ? 0.94 : 0.84) && state.hearts < state.maxHearts) {
+        state.pickups.push({ type: "heart", x: pipe.x + pipe.width / 2, y: centerY, r: 14 });
+      }
+    }
+
+    function checkHomeSpawn() {
+      if (state.score >= state.nextHomeScore && !state.homesVisited.has(state.nextHomeScore)) {
+        const currentMilestone = state.nextHomeScore;
+        state.homesVisited.add(currentMilestone);
+        state.homes.push({
+          milestone: currentMilestone,
+          x: LOGICAL_W + 60,
+          width: 118,
+          triggered: false
+        });
+        state.nextHomeScore = getNextHomeMilestoneAfter(currentMilestone);
+      }
+    }
+
+    function collectPickup(p) {
+      const b = getSelectedBird();
+      if (p.type === "coin") {
+        let gained = state.boosters.fever > 0 ? 2 : 1;
+        if (b.id === "ruby" && (state.sessionCoins + 1) % 3 === 0) gained += 1;
+        if (b.id === "dragon" && (state.sessionCoins + 1) % 2 === 0) gained += 1;
+        state.coins += gained;
+        state.sessionCoins += gained;
+        playTone(987.77, 0.09, "sine", 0.07, 1318.5);
+        spawnParticles(p.x, p.y, "#facc15", 10);
+        addPopup(`+${gained} 🪙`, p.x, p.y - 12, "#fde047");
+      } else if (p.type === "heart") {
+        if (state.hearts < state.maxHearts) {
+          state.hearts += 1;
+          addPopup("+1 ❤️", p.x, p.y - 12, "#f87171");
+        } else {
+          state.coins += 3;
+          state.sessionCoins += 3;
+          addPopup("MAX ❤️ +3 🪙", p.x, p.y - 12, "#fde047");
+        }
+        playTone(659.25, 0.14, "triangle", 0.08, 880);
+        spawnParticles(p.x, p.y, "#ef4444", 12);
+      } else {
+        state.boosters[p.type] = getBoosterDuration(8);
+        const labels = {
+          shield: "🛡️ SHIELD!",
+          turbo: "🚀 TURBO!",
+          magnet: "🧲 MAGNET!",
+          fever: "✨ 2X FEVER!"
+        };
+        playTone(523.25, 0.12, "square", 0.06, 1046.5);
+        spawnParticles(p.x, p.y, "#38bdf8", 14);
+        addPopup(labels[p.type], p.x, p.y - 14, "#7dd3fc");
+      }
+      saveProgress();
+      updateHUD();
+    }
+
+    function update(rawDt) {
+      const dt = Math.min(rawDt, 0.05);
+      bird.radius = getActiveRadius();
+
+      for (const c of clouds) {
+        c.x -= c.speed * dt;
+        if (c.x < -120) c.x = LOGICAL_W + 100;
+      }
+
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
+
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y += pop.vy * dt;
+        pop.alpha -= dt * 1.05;
+        if (pop.alpha <= 0) state.popups.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+
+      if (state.mode === "menu") {
+        bird.y = 285 + Math.sin(performance.now() * 0.004) * 10;
+        bird.wingPhase += dt * 8;
+        state.groundScroll = (state.groundScroll + 60 * dt) % 40;
+        return;
+      }
+
+      if (state.mode !== "playing") return;
+
+      let nearHome = false;
+      for (const h of state.homes) {
+        if (Math.abs((h.x + h.width / 2) - bird.x) < 135) {
+          nearHome = true;
+          break;
+        }
+      }
+      if (nearHome) {
+        state.slowMoTimer = Math.max(state.slowMoTimer, 0.18);
+        state.homeTitleZoom = Math.min(1.4, state.homeTitleZoom + dt * 1.6);
+      } else {
+        state.homeTitleZoom = Math.max(1.0, state.homeTitleZoom - dt * 1.4);
+      }
+
+      let timeScale = 1;
+      if (state.slowMoTimer > 0) {
+        state.slowMoTimer = Math.max(0, state.slowMoTimer - dt);
+        timeScale = 0.45;
+      }
+      const simDt = dt * timeScale;
+
+      if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+      for (const k of Object.keys(state.boosters)) {
+        if (state.boosters[k] > 0) state.boosters[k] = Math.max(0, state.boosters[k] - dt);
+      }
+
+      const b = getSelectedBird();
+      const gravity = b.gravity || 1000;
+      const baseScroll = 175 * (b.speedMult || 1);
+      const scrollSpeed = state.boosters.turbo > 0 ? 295 : baseScroll;
+      state.groundScroll = (state.groundScroll + scrollSpeed * simDt) % 40;
+
+      if (state.boosters.turbo > 0) {
+        bird.vy = 0;
+        bird.y += Math.sin(performance.now() * 0.02) * 1.5;
+      } else {
+        bird.vy += gravity * simDt;
+        bird.y += bird.vy * simDt;
+      }
+      bird.wingPhase += simDt * (10 + (b.speedMult || 1) * 3);
+
+      if (state.boosters.turbo > 0 || state.boosters.fever > 0) {
+        state.trail.push({
+          x: bird.x - 14,
+          y: bird.y,
+          alpha: 0.9,
+          color: state.boosters.turbo > 0 ? "#38bdf8" : "#facc15"
+        });
+      }
+      for (let i = state.trail.length - 1; i >= 0; i--) {
+        state.trail[i].x -= scrollSpeed * simDt;
+        state.trail[i].alpha -= dt * 2.8;
+        if (state.trail[i].alpha <= 0) state.trail.splice(i, 1);
+      }
+
+      if (bird.y < bird.radius + 8) {
+        bird.y = bird.radius + 8;
+        bird.vy = 0;
+      }
+      if (bird.y + bird.radius >= GROUND_Y) {
+        bird.y = GROUND_Y - bird.radius;
+        takeDamage("❤️ -1 GROUND HIT!");
+        if (state.mode === "playing") bird.vy = -260;
+      }
+
+      checkHomeSpawn();
+
+      for (let i = state.homes.length - 1; i >= 0; i--) {
+        const h = state.homes[i];
+        h.x -= scrollSpeed * simDt;
+        if (!h.triggered && Math.abs((h.x + h.width / 2) - bird.x) < h.width * 0.55) {
+          h.triggered = true;
+          state.hearts = state.maxHearts;
+          state.boosters.shield = Math.max(state.boosters.shield, getBoosterDuration(10));
+          state.slowMoTimer = 0.7;
+          playTone(523.25, 0.12, "triangle", 0.08, 783.99);
+          spawnParticles(bird.x, bird.y, "#4ade80", 22);
+          addPopup("Raj padh le! FULL ❤️ + 🛡️", bird.x, bird.y - 34, "#4ade80");
+          updateHUD();
+        }
+        if (h.x + h.width < -60) state.homes.splice(i, 1);
+      }
+
+      state.pipeSpawnTimer -= simDt;
+      if (state.pipeSpawnTimer <= 0) {
+        spawnPipeSet();
+        state.pipeSpawnTimer = 1.68 / Math.max(0.92, b.speedMult || 1);
+      }
+
+      for (let i = state.pipes.length - 1; i >= 0; i--) {
+        const p = state.pipes[i];
+        p.x -= scrollSpeed * simDt;
+
+        if (!p.passed && p.x + p.width < bird.x) {
+          p.passed = true;
+          const pts = state.boosters.fever > 0 ? 2 : 1;
+          state.score += pts;
+          if (state.score > state.bestScore) state.bestScore = state.score;
+
+          const gapCenter = (p.topHeight + p.bottomY) / 2;
+          const distFromCenter = Math.abs(bird.y - gapCenter);
+          if (distFromCenter > (b.id === "parrot" ? 42 : 28) && !p.nearMissAwarded) {
+            p.nearMissAwarded = true;
+            const bonus = b.id === "dragon" ? 3 : 2;
+            state.coins += bonus;
+            state.sessionCoins += bonus;
+            addPopup(`🔥 CLOSE CALL +${bonus}🪙`, bird.x + 15, bird.y - 25, "#fb923c");
+          }
+          playTone(740, 0.07, "sine", 0.05, 980);
+          saveProgress();
+          updateHUD();
+        }
+
+        const hitX = bird.x + bird.radius - 3 > p.x && bird.x - bird.radius + 3 < p.x + p.width;
+        const hitTop = bird.y - bird.radius + 3 < p.topHeight;
+        const hitBot = bird.y + bird.radius - 3 > p.bottomY;
+
+        if (hitX && (hitTop || hitBot)) {
+          if (state.boosters.turbo > 0 || state.boosters.shield > 0) {
+            if (state.boosters.shield > 0 && state.boosters.turbo <= 0) {
+              state.boosters.shield = 0;
+              state.invulnTimer = 1.0;
+              addPopup("🛡️ PIPE SMASHED!", p.x + p.width / 2, bird.y - 20, "#38bdf8");
+            } else {
+              state.score += 1;
+              addPopup("🚀 SMASH +1!", p.x + p.width / 2, bird.y - 20, "#facc15");
+            }
+            spawnParticles(p.x + p.width / 2, bird.y, "#22c55e", 18);
+            state.pipes.splice(i, 1);
+            updateHUD();
+            continue;
+          } else {
+            takeDamage("❤️ -1 PIPE HIT!");
+            state.invulnTimer = Math.max(state.invulnTimer, 1.2);
+          }
+        }
+        if (p.x + p.width < -30) state.pipes.splice(i, 1);
+      }
+
+      const magnetRadius = state.boosters.magnet > 0 ? 195 : (b.id === "ruby" ? 120 : 34);
+      for (let i = state.pickups.length - 1; i >= 0; i--) {
+        const pk = state.pickups[i];
+        pk.x -= scrollSpeed * simDt;
+        const dx = bird.x - pk.x;
+        const dy = bird.y - pk.y;
+        const dist = Math.hypot(dx, dy);
+
+        if ((pk.type === "coin" || state.boosters.magnet > 0) && dist < magnetRadius && dist > 1) {
+          pk.x += (dx / dist) * 265 * simDt;
+          pk.y += (dy / dist) * 265 * simDt;
+        }
+        if (dist < bird.radius + pk.r + 4) {
+          collectPickup(pk);
+          state.pickups.splice(i, 1);
+          continue;
+        }
+        if (pk.x < -30) state.pickups.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    function drawSkyAndGround() {
+      const phase = Math.floor(state.score / 10) % 3;
+      const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+
+      if (phase === 0) {
+        grad.addColorStop(0, "#0284c7");
+        grad.addColorStop(0.55, "#38bdf8");
+        grad.addColorStop(1, "#e0f2fe");
+      } else if (phase === 1) {
+        grad.addColorStop(0, "#4c1d95");
+        grad.addColorStop(0.45, "#db2777");
+        grad.addColorStop(0.75, "#f97316");
+        grad.addColorStop(1, "#fde047");
+      } else {
+        grad.addColorStop(0, "#030712");
+        grad.addColorStop(0.6, "#0f172a");
+        grad.addColorStop(1, "#1e293b");
+      }
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y);
+
+      ctx.save();
+      if (phase === 2) {
+        const now = performance.now() * 0.002;
+        for (const s of stars) {
+          ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(now + s.twinkle));
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowColor = "#e0f2fe";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(340, 95, 24, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.shadowColor = phase === 1 ? "#f97316" : "#fde047";
+        ctx.shadowBlur = 35;
+        ctx.fillStyle = phase === 1 ? "#fdba74" : "#fef08a";
+        ctx.beginPath();
+        ctx.arc(335, phase === 1 ? 150 : 95, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = phase === 2 ? "rgba(148,163,184,0.18)" : "rgba(255,255,255,0.75)";
+      for (const c of clouds) {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 18 * c.scale, 0, Math.PI * 2);
+        ctx.arc(c.x + 18 * c.scale, c.y - 8 * c.scale, 22 * c.scale, 0, Math.PI * 2);
+        ctx.arc(c.x + 38 * c.scale, c.y, 17 * c.scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const grassGrad = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 20);
+      grassGrad.addColorStop(0, "#4ade80");
+      grassGrad.addColorStop(1, "#15803d");
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, GROUND_Y, LOGICAL_W, 20);
+
+      const dirtGrad = ctx.createLinearGradient(0, GROUND_Y + 20, 0, LOGICAL_H);
+      dirtGrad.addColorStop(0, "#d97706");
+      dirtGrad.addColorStop(1, "#78350f");
+      ctx.fillStyle = dirtGrad;
+      ctx.fillRect(0, GROUND_Y + 20, LOGICAL_W, 58);
+
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      for (let x = -state.groundScroll; x < LOGICAL_W + 40; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, GROUND_Y);
+        ctx.lineTo(x + 16, GROUND_Y);
+        ctx.lineTo(x + 6, GROUND_Y + 20);
+        ctx.lineTo(x - 10, GROUND_Y + 20);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawPipeBody(x, y, w, h) {
+      const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+      grad.addColorStop(0, "#14532d");
+      grad.addColorStop(0.22, "#4ade80");
+      grad.addColorStop(0.55, "#22c55e");
+      grad.addColorStop(1, "#14532d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fillRect(x + 8, y, 7, h);
+
+      ctx.strokeStyle = "#052e16";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    function drawPipes() {
+      for (const p of state.pipes) {
+        drawPipeBody(p.x, 0, p.width, p.topHeight);
+        drawPipeBody(p.x, p.bottomY, p.width, GROUND_Y - p.bottomY);
+        drawPipeBody(p.x - 5, p.topHeight - 20, p.width + 10, 20);
+        drawPipeBody(p.x - 5, p.bottomY, p.width + 10, 20);
+      }
+    }
+
+    function drawHomes() {
+      for (const h of state.homes) {
+        const hx = h.x;
+        const hw = h.width;
+        const hh = 92;
+        const hy = GROUND_Y - hh;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(74, 222, 128, 0.55)";
+        ctx.shadowBlur = 18;
+
+        ctx.fillStyle = "#fef3c7";
+        ctx.fillRect(hx + 12, hy + 28, hw - 24, hh - 28);
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(hx + 12, hy + 28, hw - 24, hh - 28);
+
+        const roofGrad = ctx.createLinearGradient(hx, hy, hx, hy + 32);
+        roofGrad.addColorStop(0, "#f87171");
+        roofGrad.addColorStop(1, "#b91c1c");
+        ctx.fillStyle = roofGrad;
+        ctx.beginPath();
+        ctx.moveTo(hx + 4, hy + 30);
+        ctx.lineTo(hx + hw / 2, hy - 6);
+        ctx.lineTo(hx + hw - 4, hy + 30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(hx + hw / 2 - 15, GROUND_Y - 40, 30, 40);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(hx + hw / 2, hy - 26);
+        ctx.scale(state.homeTitleZoom, state.homeTitleZoom);
+        ctx.font = "900 13.5px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        const label = "Raj padh le";
+        const tw = ctx.measureText(label).width + 18;
+
+        ctx.shadowColor = "rgba(250, 204, 21, 0.7)";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2, -13, tw, 22, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(label, 0, 2);
+        ctx.restore();
+      }
+    }
+
+    function drawPickups() {
+      const bob = Math.sin(performance.now() * 0.006) * 3;
+      for (const pk of state.pickups) {
+        ctx.save();
+        ctx.translate(pk.x, pk.y + bob);
+        if (pk.type === "coin") {
+          ctx.shadowColor = "#facc15";
+          ctx.shadowBlur = 12;
+          const cg = ctx.createRadialGradient(-3, -3, 2, 0, 0, pk.r);
+          cg.addColorStop(0, "#fef08a");
+          cg.addColorStop(1, "#d97706");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, pk.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#92400e";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#78350f";
+          ctx.font = "900 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("₹", 0, 1);
+        } else {
+          const icons = { heart: "❤️", shield: "🛡️", turbo: "🚀", magnet: "🧲", fever: "✨" };
+          ctx.shadowColor = pk.type === "heart" ? "#ef4444" : "#38bdf8";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "rgba(15,23,42,0.82)";
+          ctx.beginPath();
+          ctx.arc(0, 0, pk.r + 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.45)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.font = "16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(icons[pk.type] || "⭐", 0, 1);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawBird() {
+      for (const tr of state.trail) {
+        ctx.save();
+        ctx.globalAlpha = tr.alpha * 0.6;
+        ctx.fillStyle = tr.color;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, 12 * tr.alpha, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const b = getSelectedBird();
+      if (state.invulnTimer > 0 && Math.floor(state.invulnTimer * 16) % 2 === 0) return;
+
+      const customFace = hasCustomFace();
+
+      ctx.save();
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(Math.max(-0.4, Math.min(0.55, bird.vy * 0.0012)));
+
+      if (customFace) {
+        const box = getCustomFaceBox();
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 5;
+        ctx.drawImage(customImg, -box.w / 2, -box.h / 2, box.w, box.h);
+        ctx.restore();
+
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(-box.w / 2, -box.h / 2, box.w, box.h);
+
+        if (state.boosters.shield > 0) {
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 16;
+          ctx.strokeStyle = "#7dd3fc";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-box.w / 2 - 5, -box.h / 2 - 5, box.w + 10, box.h + 10);
+        }
+      } else {
+        const rx = b.rx || 20;
+        const ry = b.ry || 18;
+        const shape = b.shapeType || "round";
+
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(2, 7, rx, ry * 0.9, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (shape === "dragon") {
+          ctx.fillStyle = b.crest || "#ef4444";
+          ctx.beginPath();
+          ctx.moveTo(-6, -ry + 2);
+          ctx.lineTo(-14, -ry - 13);
+          ctx.lineTo(1, -ry - 5);
+          ctx.lineTo(6, -ry - 14);
+          ctx.lineTo(9, -ry + 1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.moveTo(-rx + 2, 0);
+          ctx.lineTo(-rx - 14, -7);
+          ctx.lineTo(-rx - 10, 2);
+          ctx.lineTo(-rx - 14, 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (shape === "phoenix") {
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(-4, -ry + 2);
+          ctx.lineTo(-12, -ry - 14);
+          ctx.lineTo(-2, -ry - 7);
+          ctx.lineTo(2, -ry - 16);
+          ctx.lineTo(7, -ry - 6);
+          ctx.lineTo(13, -ry - 12);
+          ctx.lineTo(8, -ry + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.moveTo(-rx + 1, 0);
+          ctx.lineTo(-rx - 15, -9);
+          ctx.lineTo(-rx - 10, 0);
+          ctx.lineTo(-rx - 16, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (shape === "cardinal" || shape === "parrot") {
+          ctx.fillStyle = b.crest || b.color;
+          ctx.beginPath();
+          ctx.moveTo(-3, -ry + 2);
+          ctx.quadraticCurveTo(-8, -ry - 12, 5, -ry - 9);
+          ctx.quadraticCurveTo(8, -ry - 3, 5, -ry + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.fillStyle = b.darkColor || b.color;
+          ctx.beginPath();
+          ctx.moveTo(-rx + 1, 1);
+          ctx.lineTo(-rx - 11, -4);
+          ctx.lineTo(-rx - 9, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (shape === "falcon") {
+          ctx.fillStyle = b.crest || b.color;
+          ctx.beginPath();
+          ctx.moveTo(-rx + 2, 0);
+          ctx.lineTo(-rx - 12, -5);
+          ctx.lineTo(-rx - 8, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        } else if (shape === "owl") {
+          ctx.fillStyle = b.crest || "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(rx, ry) + 3, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = b.crest || b.color;
+          ctx.beginPath();
+          ctx.moveTo(-4, -ry + 2);
+          ctx.quadraticCurveTo(-10, -ry - 10, 2, -ry - 7);
+          ctx.quadraticCurveTo(6, -ry - 2, 4, -ry + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+
+        const bodyGrad = ctx.createRadialGradient(-rx * 0.35, -ry * 0.4, 3, 2, 2, Math.max(rx, ry) + 4);
+        bodyGrad.addColorStop(0, "#ffffff");
+        bodyGrad.addColorStop(0.18, b.belly || "#fef08a");
+        bodyGrad.addColorStop(0.58, b.color);
+        bodyGrad.addColorStop(1, b.darkColor || b.color);
+
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.min(rx, ry) * 0.88, 0.2, 1.4);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const eyeR = shape === "owl" ? 7.5 : 6.2;
+        const eyeX = rx * 0.4;
+        const eyeY = -ry * 0.25;
+
+        const eyeGrad = ctx.createRadialGradient(eyeX - 2, eyeY - 2, 1, eyeX, eyeY, eyeR);
+        eyeGrad.addColorStop(0, "#ffffff");
+        eyeGrad.addColorStop(1, shape === "owl" ? "#fde047" : "#cbd5e1");
+        ctx.fillStyle = eyeGrad;
+        ctx.beginPath();
+        ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath();
+        ctx.arc(eyeX + 1.8, eyeY, eyeR * 0.46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(eyeX + 2.8, eyeY - 1.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        const beakLen = shape === "falcon" || shape === "dragon" ? 14 : 11;
+        const upperBeak = ctx.createLinearGradient(rx - 3, -4, rx + beakLen, 3);
+        upperBeak.addColorStop(0, "#fb923c");
+        upperBeak.addColorStop(1, "#ea580c");
+        ctx.fillStyle = upperBeak;
+        ctx.beginPath();
+        ctx.moveTo(rx - 3, -3);
+        ctx.lineTo(rx + beakLen, 2);
+        ctx.lineTo(rx - 3, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#431407";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#c2410c";
+        ctx.beginPath();
+        ctx.moveTo(rx - 3, 4);
+        ctx.lineTo(rx + beakLen * 0.72, 4);
+        ctx.lineTo(rx - 3, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const wingAngle = Math.sin(bird.wingPhase) * 0.55;
+        ctx.save();
+        ctx.translate(-3, 2);
+        ctx.rotate(wingAngle);
+        const wingGrad = ctx.createLinearGradient(-9, -6, 6, 7);
+        wingGrad.addColorStop(0, "#ffffff");
+        wingGrad.addColorStop(0.35, b.belly || "#fef08a");
+        wingGrad.addColorStop(1, b.darkColor || b.color);
+        ctx.fillStyle = wingGrad;
+        ctx.beginPath();
+        ctx.ellipse(-1, 1, rx * 0.48, ry * 0.34, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+
+        if (state.boosters.shield > 0) {
+          const sr = Math.max(rx, ry) + 9;
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 18;
+          const shieldGrad = ctx.createRadialGradient(-4, -5, 4, 0, 0, sr);
+          shieldGrad.addColorStop(0, "rgba(125, 211, 252, 0.02)");
+          shieldGrad.addColorStop(0.85, "rgba(56, 189, 248, 0.16)");
+          shieldGrad.addColorStop(1, "rgba(186, 230, 253, 0.85)");
+          ctx.fillStyle = shieldGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, sr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#bae6fd";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      for (const pt of state.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const pop of state.popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.alpha);
+        ctx.font = "900 13.5px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(pop.text, pop.x + 1.5, pop.y + 1.5);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      if (state.flashAlpha > 0) {
+        ctx.fillStyle = `rgba(239, 68, 68, ${state.flashAlpha})`;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shakeTimer > 0) {
+        const mag = state.shakeTimer * 18;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+      drawSkyAndGround();
+      drawHomes();
+      drawPipes();
+      drawPickups();
+      drawBird();
+      drawEffects();
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      update((now - lastTime) / 1000);
+      lastTime = now;
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function updateHUD() {
+      const b = getSelectedBird();
+      document.getElementById("hudScore").textContent = `Score: ${state.score} | Best: ${state.bestScore}`;
+      document.getElementById("hudHearts").textContent = "❤️".repeat(Math.max(0, state.hearts)) || "🖤";
+      const ptsLeft = Math.max(0, state.nextHomeScore - state.score);
+      document.getElementById("hudNextHome").textContent = ptsLeft === 0 ? "🏠 Raj padh le Now!" : `🏠 Raj padh le: ${ptsLeft} pts`;
+      document.getElementById("hudCoins").textContent = `🪙 ${state.coins}`;
+      document.getElementById("startSongLabel").textContent = `Bird: ${b.name} (${b.songName})`;
+      document.getElementById("startAbilityLabel").textContent = `${b.statsText} • ${b.ability}`;
+
+      const active = [];
+      if (state.boosters.shield > 0) active.push(`🛡️${state.boosters.shield.toFixed(0)}s`);
+      if (state.boosters.turbo > 0) active.push(`🚀${state.boosters.turbo.toFixed(0)}s`);
+      if (state.boosters.magnet > 0) active.push(`🧲${state.boosters.magnet.toFixed(0)}s`);
+      if (state.boosters.fever > 0) active.push(`✨${state.boosters.fever.toFixed(0)}s`);
+      if (state.slowMoTimer > 0) active.push("🐢SLOW");
+      document.getElementById("hudBoosters").textContent = active.length ? active.join(" ") : b.songName;
+    }
+
+    function checkChallengeUnlocks() {
+      let changed = false;
+      for (const b of BIRDS) {
+        if (!state.ownedBirds.includes(b.id) && b.unlockType) {
+          if (b.unlockType === "score" && state.bestScore >= b.target) {
+            state.ownedBirds.push(b.id);
+            changed = true;
+          } else if (b.unlockType === "coins" && state.coins >= b.target) {
+            state.ownedBirds.push(b.id);
+            changed = true;
+          }
+        }
+      }
+      if (changed) saveProgress();
+    }
+
+    function triggerPhotoUpload() {
+      const input = document.getElementById("photoInput");
+      try {
+        input.value = "";
+        input.click();
+        state.photoStatusMsg = "Gallery / File chooser open kiya gaya hai...";
+      } catch (_) {
+        state.photoStatusMsg = "File chooser open nahi hua — Test Face dabayein ya browser mein open karein.";
+      }
+      renderShop();
+    }
+
+    function openShopModal() {
+      renderShop();
+      document.getElementById("shopModal").classList.remove("hidden");
+    }
+
+    function renderShop() {
+      checkChallengeUnlocks();
+      document.getElementById("modalWallet").textContent = `🪙 Your Coins: ${state.coins} | Best Score: ${state.bestScore}`;
+
+      const birdsList = document.getElementById("birdsList");
+      birdsList.innerHTML = "";
+      for (const b of BIRDS) {
+        const owned = state.ownedBirds.includes(b.id);
+        const equipped = state.selectedBirdId === b.id;
+
+        const card = document.createElement("div");
+        card.className = `card ${equipped ? "equipped" : ""}`;
+
+        const info = document.createElement("div");
+        info.innerHTML = `
+          <div class="card-title">${b.name}</div>
+          <div class="card-stats">${b.statsText}</div>
+          <div class="card-sub">${b.ability}</div>
+          <div class="card-song">${b.songName}</div>
+          ${b.isCustom && state.photoStatusMsg ? `<div class="photo-status">${state.photoStatusMsg}</div>` : ""}
+        `;
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.flexDirection = "column";
+        actions.style.gap = "6px";
+
+        if (b.isCustom) {
+          const uploadLabel = document.createElement("label");
+          uploadLabel.setAttribute("for", "photoInput");
+          uploadLabel.className = "btn btn-secondary";
+          uploadLabel.textContent = "📷 Photo";
+          uploadLabel.onclick = (ev) => {
+            ev.stopPropagation();
+            triggerPhotoUpload();
+          };
+          actions.appendChild(uploadLabel);
+
+          const demoBtn = document.createElement("button");
+          demoBtn.type = "button";
+          demoBtn.className = "btn btn-shop-accent";
+          demoBtn.textContent = "🎭 Test Face";
+          demoBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            applyCustomImageSrc(createSampleFaceDataUrl(), "Sample Custom Face");
+          };
+          actions.appendChild(demoBtn);
+        }
+
+        const mainBtn = document.createElement("button");
+        mainBtn.type = "button";
+        mainBtn.className = "btn";
+        if (equipped) {
+          mainBtn.textContent = "✓ Active";
+          mainBtn.disabled = true;
+        } else if (owned) {
+          mainBtn.textContent = "Equip";
+          mainBtn.onclick = () => {
+            state.selectedBirdId = b.id;
+            bird.radius = getActiveRadius();
+            saveProgress();
+            updateHUD();
+            renderShop();
+            if (state.mode === "playing") startBirdSong();
+          };
+        } else if (!b.unlockType) {
+          mainBtn.textContent = `Buy ${b.cost}🪙`;
+          mainBtn.onclick = () => {
+            if (state.coins >= b.cost) {
+              state.coins -= b.cost;
+              state.ownedBirds.push(b.id);
+              state.selectedBirdId = b.id;
+              bird.radius = getActiveRadius();
+              saveProgress();
+              updateHUD();
+              renderShop();
+            } else {
+              alert("Coins kam hain! Game khel kar aur coins jama karo.");
+            }
+          };
+        } else {
+          mainBtn.textContent = "🔒 Goal";
+          mainBtn.className = "btn btn-secondary";
+          mainBtn.disabled = true;
+        }
+
+        actions.appendChild(mainBtn);
+        card.appendChild(info);
+        card.appendChild(actions);
+        birdsList.appendChild(card);
+      }
+
+      const challengesList = document.getElementById("challengesList");
+      challengesList.innerHTML = "";
+      for (const gb of BIRDS.filter(b => b.unlockType)) {
+        const done = state.ownedBirds.includes(gb.id);
+        const row = document.createElement("div");
+        row.className = "challenge-item";
+        row.innerHTML = `
+          <div><b>${gb.name}:</b> ${gb.challengeText}</div>
+          <div class="${done ? "tag-done" : "tag-open"}">${done ? "✓ UNLOCKED" : "In Progress"}</div>
+        `;
+        challengesList.appendChild(row);
+      }
+    }
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.photoStatusMsg = `Loading ${file.name}...`;
+      renderShop();
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        applyCustomImageSrc(ev.target.result, file.name);
+      };
+      reader.onerror = () => {
+        state.photoStatusMsg = "Photo padhi nahi ja saki. Kripya doosri photo chunein.";
+        renderShop();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("startShopBtn").addEventListener("click", openShopModal);
+    document.getElementById("restartBtn").addEventListener("click", startGame);
+    document.getElementById("reviveBtn").addEventListener("click", () => reviveWithCoins(12));
+    document.getElementById("hudHealBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      buyHeartWithCoins(8);
+    });
+    document.getElementById("hudShieldBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      buyShieldWithCoins(10);
+    });
+    document.getElementById("shopHealBtn").addEventListener("click", () => buyHeartWithCoins(8));
+    document.getElementById("shopShieldBtn").addEventListener("click", () => buyShieldWithCoins(10));
+    document.getElementById("openShopBtn").addEventListener("click", openShopModal);
+    document.getElementById("closeShopBtn").addEventListener("click", () => {
+      document.getElementById("shopModal").classList.add("hidden");
+    });
+    document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById("toggleSoundBtn").textContent = state.soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      if (!state.soundOn) stopBirdSong();
+      else if (state.mode === "playing") startBirdSong();
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      flap();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        if (!document.getElementById("shopModal").classList.contains("hidden")) return;
+        e.preventDefault();
+        flap();
+      }
+    });
+
+    updateHUD();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
